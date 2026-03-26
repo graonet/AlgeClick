@@ -1,0 +1,4 @@
+# algebra/ module — Algebraic Varieties for Combinatorial Reaction Networks
+# Install with: pip install -r algebra/requirements.txt
+
+sympy>=1.12

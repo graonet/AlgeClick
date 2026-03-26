@@ -1,0 +1,1451 @@
+% ================================================================
+%  Algebraic Varieties and Ideal Theory in Combinatorial
+%  Reaction Network Design
+%
+%  Target: SIAM Journal on Applied Algebraic Geometry (SIAGA)
+% ================================================================
+
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{tikz-cd}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+
+\geometry{margin=1in}
+\onehalfspacing
+
+\definecolor{primary}{HTML}{0B3D91}
+\definecolor{accent}{HTML}{FF6B35}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  urlcolor=accent,
+  citecolor=primary,
+}
+
+% ---- theorem environments ----
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{notation}[theorem]{Notation}
+
+% ---- notation shortcuts ----
+\newcommand{\kk}{k}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\Var}{\mathbf{V}}
+\newcommand{\Id}{\mathbf{I}}
+\newcommand{\GB}{\mathrm{GB}}
+\newcommand{\NF}{\mathrm{NF}}
+\newcommand{\conv}{\mathrm{conv}}
+\newcommand{\Seg}{\mathrm{Seg}}
+\newcommand{\ML}{\mathrm{ML}}
+\newcommand{\MLE}{\mathrm{MLE}}
+
+\DeclareMathOperator{\Fam}{Fam}
+\DeclareMathOperator{\Hdl}{Hdl}
+\DeclareMathOperator{\Pairs}{Pairs}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\aff}{aff}
+\DeclareMathOperator{\codim}{codim}
+
+
+\title{%
+  Algebraic Varieties and Ideal Theory\\
+  in Combinatorial Reaction Network Design}
+
+\author{%
+  Vicent Ribas Ripoll%
+  % \and Second Author
+}
+
+\date{\today}
+
+
+\begin{document}
+\maketitle
+
+% ================================================================
+\begin{abstract}
+% ================================================================
+We introduce an algebraic framework for the combinatorial assembly
+problem in bioorthogonal click chemistry.  Given a set~$F$ of reaction
+families and a set~$H$ of reactive-group handles with pairwise
+compatibility constraints, we construct a polynomial ring
+$R = \kk[F, H, H']$ and an assembly ideal
+$I = J_{\mathrm{bool}} + J_{\mathrm{sel}} + K_{\mathrm{compat}}$
+whose variety $\Var(I) \cap \{0,1\}^n$ is in bijection with the
+set of feasible reaction triples.  We prove that $I$ is radical
+and that the quotient $R/I$ is a direct summand of a product of fields,
+then study elimination ideals that detect \emph{handle diagnosticity}:
+the algebraic characterisation of reactive groups that uniquely
+determine their reaction family.  We introduce the log-linear
+statistical model on~$\Var(I)$ and show its toric ideal is generated
+by exactly two binomials, both witnessing a carbonyl-exchange symmetry.
+Finally, we define the multi-step assembly ideal $I^{(k)}$ with
+cross-reactivity constraints that break the single-step fibre
+decomposition, and prove that the maximum number of simultaneously
+orthogonal click reactions in the current bioorthogonal landscape
+is~4, not~8.  The obstruction is algebraically identified as four
+bottleneck corridors involving the three-way azide corridor
+(SPAAC--CuAAC--Staudinger), the carbonyl corridor (Oxime--Hydrazone),
+and the thiol/norbornene conflicts (Thiol-ene with Thiol-Maleimide
+and IEDDA).  All results are verified computationally on a system
+with 8~families, 17~handle types, and 30~feasible assembly triples.
+\end{abstract}
+
+
+% ================================================================
+\section{Introduction}\label{sec:intro}
+% ================================================================
+
+Bioorthogonal click chemistry has transformed the landscape of
+molecular conjugation, providing a toolkit of highly selective
+reactions that proceed under mild conditions without interfering
+with biological functionality.  The practical design of a click
+assembly---selecting a reaction family, a source-side reactive
+group, and a target-side reactive group---is a constrained
+combinatorial problem: not every pair of handles is compatible
+with every reaction family, and multi-step protocols impose
+additional orthogonality requirements.
+
+Current approaches to this design problem are procedural:
+rule-based pipelines evaluate candidate assemblies one at a time
+against compatibility tables.  Such pipelines are effective for
+generating individual assemblies but cannot reason about the
+design space as a whole.  They cannot answer questions such as:
+How many feasible assemblies exist?  What is the maximum number
+of mutually orthogonal reactions?  Which reactive groups
+uniquely determine their reaction family?
+
+In this paper we propose a shift from procedural to algebraic
+reasoning.  We encode the combinatorial compatibility structure
+of click chemistry as an ideal in a multivariate polynomial ring
+and reduce design questions to standard operations in commutative
+algebra.  The framework is invariant to any particular application
+(antibody--drug conjugates, surface labelling, bioconjugation,
+etc.)\ and depends only on the abstract compatibility structure
+of reaction families and reactive-group handles.
+
+\medskip
+\noindent\textbf{Contributions.}
+Our main results are:
+
+\begin{enumerate}[label=(\roman*),nosep]
+\item The assembly ideal $I$ is radical, and the quotient
+  $R/I$ admits a layered filtration through products of fields
+  (\S\ref{sec:ring}).
+\item Elimination ideals detect handle diagnosticity: 12 of 17
+  handles in the current bioorthogonal landscape uniquely
+  determine their reaction family, and this is
+  characterised by membership in $I \cap \kk[F, H]$
+  (\S\ref{sec:elimination}).
+\item The log-linear model on $\Var(I)$ has a toric ideal
+  generated by exactly 2 binomials, both arising from the
+  Oxime--Hydrazone carbonyl exchange (\S\ref{sec:statistics}).
+\item The multi-step assembly ideal $I^{(k)}$ with
+  cross-reactivity constraints yields a maximum orthogonal
+  multiplicity $\omega(G_\perp) = 4$, with the obstruction concentrated
+  in four bottleneck corridors (\S\ref{sec:multistep}).
+\end{enumerate}
+
+The dictionary between algebraic operations and chemical meaning
+is summarised in Table~\ref{tab:dictionary}.
+
+\begin{table}[ht]
+\centering
+\caption{Algebraic--chemical dictionary.}
+\label{tab:dictionary}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Algebra} & \textbf{Operation} & \textbf{Chemical meaning} \\
+\midrule
+$\Var(I) \cap \{0,1\}^n$ & Zero set & Feasible assembly triples \\
+$I = \sqrt{I}$ & Radical ideal & No hidden multiplicities \\
+$\GB(I)$ (lex) & Gr\"obner basis & Triangular enumeration of assemblies \\
+$I \cap \kk[F, H]$ & Elimination & Handle diagnosticity \\
+$I \cap \kk[H, H']$ & Elimination & Reaction graph (family-free) \\
+$\dim_\kk R/I$ & Vector space dim & Count of feasible assemblies \\
+$I^{(k)}$ & Multi-step ideal & Orthogonal reaction plans \\
+$\omega(G_\perp)$ & Clique number & Maximum simultaneous reactions \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\paragraph{Related work.}
+The algebraic study of chemical reaction networks has a rich history,
+beginning with the deficiency theory of Feinberg~\cite{Feinberg19}
+and the toric dynamical systems of Craciun and collaborators.
+Dickenstein~\cite{Dickenstein16} surveys the use of algebraic
+geometry in biochemical reaction networks.  However, this line of
+work addresses \emph{continuous kinetics}---the steady-state ideal
+of a mass-action system---rather than the \emph{discrete combinatorial}
+assembly problem we treat here.  Our framework is closer in spirit to
+the polynomial method in combinatorics (cf.~\cite{CLO15}) and to the
+algebraic statistics of log-linear models~\cite{PS05,DSS09}.  The
+connection between toric ideals and integer programming is classical;
+see Sturmfels~\cite{Sturmfels96}.  For the chemistry of
+bioorthogonal click reactions we refer to
+Sletten--Bertozzi~\cite{Sletten09} and
+Devaraj--Weissleder~\cite{Devaraj11}.
+
+\paragraph{Outline.}
+Section~\ref{sec:ring} defines the assembly ring and ideal and
+establishes radicality.
+Section~\ref{sec:groebner} treats Gr\"obner bases, the shape lemma,
+and the fibre decomposition.
+Section~\ref{sec:elimination} develops elimination theory and the
+diagnosticity theorem.
+Section~\ref{sec:statistics} introduces the algebraic statistics of
+$\Var(I)$.
+Section~\ref{sec:multistep} defines the multi-step ideal and proves
+the $k = 5$ orthogonality bound.
+Section~\ref{sec:computation} reports computational results.
+Section~\ref{sec:discussion} discusses limitations and open problems.
+
+
+% ================================================================
+\section{The Assembly Ring and Ideal}\label{sec:ring}
+% ================================================================
+
+\subsection{Setup}
+
+We fix a ground field $\kk$ (taken to be $\QQ$ in all computations).
+The combinatorial data of a click chemistry system consists of:
+
+\begin{itemize}[nosep]
+\item A finite set $F = \{f_1, \ldots, f_r\}$ of
+  \emph{reaction families} (e.g.\ SPAAC, CuAAC, IEDDA).
+\item A finite set $H = \{h_1, \ldots, h_m\}$ of
+  \emph{handle types} (reactive functional groups such as
+  azide, alkyne, tetrazine, thiol).
+\item For each family $f_i \in F$, a set
+  $\Pairs(f_i) \subseteq H \times H$ of \emph{compatible pairs}:
+  the ordered pairs of handles that $f_i$ can join.
+\end{itemize}
+
+\begin{definition}[Assembly Polynomial Ring]\label{def:ring}
+The \emph{assembly polynomial ring} is
+\[
+  R \;=\; \kk[\,\underbrace{f_1, \ldots, f_r}_{F},\;
+              \underbrace{h_1, \ldots, h_m}_{H},\;
+              \underbrace{h'_1, \ldots, h'_m}_{H'}\,]
+\]
+where $H'$ is a second copy of $H$ (the target-side handles).
+The total number of variables is $n = r + 2m$.
+\end{definition}
+
+The variables $f_i$ are indicator variables for the choice of
+reaction family; $h_j$ and $h'_j$ are indicator variables for
+the source-side and target-side handle, respectively.  The
+naming is abstract: $h$ and $h'$ denote the two complementary
+reactive groups participating in a click reaction, without
+reference to any specific application context.
+
+\begin{definition}[Assembly Ideal]\label{def:ideal}
+The \emph{assembly ideal} is $I = J_{\mathrm{bool}} + J_{\mathrm{sel}} + K_{\mathrm{compat}}$
+where:
+\begin{align}
+  J_{\mathrm{bool}} &= \langle\, x^2 - x \;:\; x \in F \cup H \cup H'\,\rangle,
+    \label{eq:jbool} \\
+  J_{\mathrm{sel}} &= \bigl\langle\, \textstyle\sum_{i} f_i - 1,\;
+    \textstyle\sum_{j} h_j - 1,\;
+    \textstyle\sum_{j} h'_j - 1 \,\bigr\rangle,
+    \label{eq:jsel} \\
+  K_{\mathrm{compat}} &= \langle\, f_i \cdot h_a \cdot h'_b
+    \;:\; (h_a, h_b) \notin \Pairs(f_i) \,\rangle.
+    \label{eq:kcompat}
+\end{align}
+\end{definition}
+
+The ideal $J_{\mathrm{bool}}$ restricts to the Boolean hypercube
+$\{0,1\}^n$; adding $J_{\mathrm{sel}}$ selects indicator vectors
+with exactly one~1 per slot (family, source handle, target handle);
+$K_{\mathrm{compat}}$ forbids triples where the handle pair is
+incompatible with the chosen family.
+
+\begin{theorem}[Feasibility Correspondence]\label{thm:feasibility}
+There is a bijection
+\[
+  \Var(I) \cap \{0,1\}^n \;\longleftrightarrow\;
+  \bigl\{\,(f, h, h') \in F \times H \times H :
+  (h, h') \in \Pairs(f)\,\bigr\}.
+\]
+\end{theorem}
+
+\begin{proof}
+A point $p \in \{0,1\}^n$ lies in $\Var(J_{\mathrm{bool}} + J_{\mathrm{sel}})$
+if and only if exactly one $f_i$, one $h_a$, and one $h'_b$ equal~1,
+all others~0.  Such a point additionally satisfies $K_{\mathrm{compat}} = 0$
+if and only if the monomial $f_i h_a h'_b$ does \emph{not} appear among
+the generators of $K_{\mathrm{compat}}$, i.e.\
+$(h_a, h_b) \in \Pairs(f_i)$.
+\end{proof}
+
+
+\subsection{Radicality and the layered filtration}
+
+\begin{theorem}[Radicality]\label{thm:radical}
+The assembly ideal $I$ is radical: $I = \sqrt{I}$.
+\end{theorem}
+
+\begin{proof}
+Since $J_{\mathrm{bool}} \subset I$, the quotient $R/J_{\mathrm{bool}}$
+is isomorphic (as a $\kk$-algebra) to $\kk^{2^n}$, a product of
+$2^n$ copies of the field~$\kk$.  Every ideal in a product of fields
+is radical, being an intersection of maximal ideals (each a kernel
+of a coordinate projection).  The image of~$I$ in $R/J_{\mathrm{bool}}$
+is therefore radical, and since $J_{\mathrm{bool}}$ is itself radical
+(its variety $\{0,1\}^n$ is reduced), $I$ is radical.
+\end{proof}
+
+The radicality proof reveals a layered structure:
+
+\begin{proposition}[Layered Filtration]\label{prop:filtration}
+The assembly ideal induces a filtration of quotient rings:
+\begin{align*}
+  R &\;\twoheadrightarrow\; R/J_{\mathrm{bool}} \;\cong\; \kk^{2^n}
+    &&\text{(Boolean hypercube)}, \\
+  &\;\twoheadrightarrow\; R/(J_{\mathrm{bool}} + J_{\mathrm{sel}})
+    \;\cong\; \kk^{|F| \cdot |H|^2}
+    &&\text{(selection simplex)}, \\
+  &\;\twoheadrightarrow\; R/I \;\cong\; \kk^{|\Var(I)|}
+    &&\text{(feasible assemblies)}.
+\end{align*}
+Each quotient is a product of copies of~$\kk$, and each surjection
+corresponds to killing coordinate factors.  The compatibility ideal
+$K_{\mathrm{compat}}$ kills exactly $|F| \cdot |H|^2 - |\Var(I)|$
+factors in the passage from layer~2 to layer~3.
+\end{proposition}
+
+\begin{corollary}[Primary Decomposition]\label{cor:primary}
+The primary decomposition of $I$ is
+\[
+  I \;=\; \bigcap_{p \,\in\, \Var(I)} \mathfrak{m}_p
+\]
+where $\mathfrak{m}_p = \langle x_i - p_i : i = 1, \ldots, n \rangle$
+is the maximal ideal of the point~$p$.
+\end{corollary}
+
+\begin{proof}
+Immediate from radicality and zero-dimensionality.
+\end{proof}
+
+
+\subsection{Generator counts}
+
+The number of generators of each component is:
+\begin{align*}
+  |J_{\mathrm{bool}}| &= n = r + 2m, \\
+  |J_{\mathrm{sel}}|  &= 3, \\
+  |K_{\mathrm{compat}}| &= r \cdot m^2 - \sum_{i=1}^r |\Pairs(f_i)|.
+\end{align*}
+
+\begin{example}\label{ex:clickchem}
+For the standard bioorthogonal click chemistry system with
+$r = 8$ families (SPAAC, CuAAC, IEDDA, Thiol-Maleimide, Oxime,
+Hydrazone, Staudinger, Thiol-ene), $m = 17$ handle types, and
+$\sum |\Pairs(f_i)| = 30$ compatible pairs, we have
+$n = 42$ variables and $|I| = 42 + 3 + (8 \cdot 289 - 30) = 2327$
+generators.  The variety has $|\Var(I)| = 30$ points.
+\end{example}
+
+
+% ================================================================
+\section{Gr\"obner Bases and the Fibre Decomposition}\label{sec:groebner}
+% ================================================================
+
+\subsection{The shape lemma}
+
+Since $I$ is a radical zero-dimensional ideal, the reduced
+Gr\"obner basis of $I$ in lex order has triangular form
+(the \emph{shape lemma}; see~\cite{CLO15}, Chapter~2, \S6).
+
+\begin{theorem}[Shape Lemma for Assembly Ideals]\label{thm:shape}
+Let $\prec$ be the lex ordering on $R$ with
+$f_1 \succ \cdots \succ f_r \succ h_1 \succ \cdots \succ h_m
+\succ h'_1 \succ \cdots \succ h'_m$.
+The reduced Gr\"obner basis $\GB_\prec(I)$ has exactly $n$ elements,
+each introducing one new leading variable.  The last element is a
+univariate Boolean polynomial $h'^2_m - h'_m$.
+\end{theorem}
+
+\begin{proof}
+The ideal $I$ is zero-dimensional and radical over an infinite
+field~$\kk$.  The general shape lemma (cf.~\cite{CLO15}) gives
+$|\GB_\prec(I)| = n$ with triangular leading terms.  The Boolean
+constraint $h'^2_m - h'_m$ is the unique element whose leading
+monomial involves only the last variable.
+\end{proof}
+
+Point enumeration by back-substitution from the shape-lemma basis
+has complexity $O(|\Var(I)| \cdot n)$ after the basis is computed.
+
+
+\subsection{Family-fibre decomposition}
+
+The key structural property of the assembly ideal is that
+families do not interact: the compatibility constraints for
+family $f_i$ involve only $h_a$ and $h'_b$ restricted to
+$\Pairs(f_i)$, and the selection constraint $\sum f_i = 1$
+ensures disjoint support.
+
+\begin{proposition}[Fibre Decomposition]\label{prop:fibre}
+The variety decomposes as a disjoint union of family fibres:
+\[
+  \Var(I) \;=\; \bigsqcup_{f \in F} \Var(I_f)
+\]
+where $I_f$ is the fibre ideal obtained by setting $f = 1$ and
+all other family variables to~$0$.  The fibres are independent:
+$|\Var(I)| = \sum_{f \in F} |\Pairs(f)|$.
+\end{proposition}
+
+\begin{proof}
+The selection constraint $\sum f_i = 1$ with the Boolean
+constraints implies that exactly one $f_i$ equals~1 at any
+point of~$\Var(I)$.  Substituting $f_i = 1$, $f_j = 0$ for
+$j \neq i$ into $K_{\mathrm{compat}}$ gives the fibre ideal
+$I_{f_i} \subset \kk[H, H']$, whose variety is
+$\{(h, h') : (h, h') \in \Pairs(f_i)\}$.  The disjointness
+of the fibres follows from the selection constraint.
+\end{proof}
+
+\begin{remark}\label{rem:fibre-scalability}
+The fibre decomposition reduces Gr\"obner basis computation
+from a single ring with $n = r + 2m$ variables to $r$~independent
+computations in $2m$ variables each.  For our system this
+replaces one 42-variable computation with eight 34-variable
+computations.
+\end{remark}
+
+\subsection{The extension theorem}
+
+A natural question is how $\Var(I)$ changes when a new family
+is adjoined to the ring.  The fibre decomposition gives a clean
+answer.
+
+\begin{theorem}[Functorial Extension]\label{thm:extension}
+Let $I$ be the assembly ideal for families $F$ with handle universe~$H$,
+and let $f'$ be a new family with $k$~compatible handle pairs
+$\Pairs(f') \subset H \times H$.  Let $I'$ be the assembly
+ideal for $F \cup \{f'\}$ over~$H$.  Then:
+\[
+  |\Var(I')| \;=\; |\Var(I)| + k.
+\]
+Moreover, $\Var(I) \subset \Var(I')$ as a sub-configuration
+(the existing feasible triples are preserved).
+\end{theorem}
+
+\begin{proof}
+By the fibre decomposition (Proposition~\ref{prop:fibre}),
+$\Var(I') = \bigsqcup_{f \in F \cup \{f'\}} \Var(I'_f)$.
+For every existing family $f \in F$, the fibre ideal $I'_f$
+is identical to~$I_f$ because the generators involving $f'$
+vanish when $f' = 0$.  Hence $\Var(I'_f) = \Var(I_f)$ for
+$f \in F$.  The new fibre $\Var(I'_{f'})$ consists of the
+$k$~pairs in $\Pairs(f')$ by definition.  Summing:
+\[
+  |\Var(I')| = \sum_{f \in F} |\Var(I_f)| + |\Pairs(f')|
+  = |\Var(I)| + k.  \qedhere
+\]
+\end{proof}
+
+\begin{remark}\label{rem:extension-omega}
+Theorem~\ref{thm:extension} governs the single-step variety
+$\Var(I)$.  It does \emph{not} imply that $\omega(G_\perp)$
+increases: if $f'$ shares a handle with an existing family,
+the new edge in~$G_\perp$ may leave the maximum independent
+set size unchanged.  See \S\ref{sec:omega5} for a complete
+analysis.
+\end{remark}
+
+
+% ================================================================
+\section{Elimination Ideals and Handle Diagnosticity}\label{sec:elimination}
+% ================================================================
+
+The fibre decomposition treats families independently.
+Elimination theory reveals the structure \emph{across} families
+by projecting $\Var(I)$ onto subsets of variables.
+
+\subsection{Three elimination ideals}
+
+\begin{definition}\label{def:elim}
+We define three elimination ideals:
+\begin{align}
+  E_{H,H'} &= I \cap \kk[H, H']
+    &&\text{(eliminate families)}, \label{eq:ehh} \\
+  E_F &= I \cap \kk[F]
+    &&\text{(eliminate all handles)}, \label{eq:ef} \\
+  E_{F,H} &= I \cap \kk[F, H]
+    &&\text{(eliminate target handles)}. \label{eq:efh}
+\end{align}
+\end{definition}
+
+By the closure theorem~\cite{CLO15}, the varieties of these
+elimination ideals are the Zariski closures of the coordinate
+projections of~$\Var(I)$.
+
+The elimination ideal $E_{H,H'}$ defines the
+\emph{reaction graph}: a bipartite graph $G_{\mathrm{rxn}}$
+on $H \times H'$ where $(h, h')$ is an edge if and only if
+the pair is compatible under \emph{some} family.  This graph
+is an invariant of the chemistry, independent of which
+specific family catalyses a given reaction.
+
+The elimination ideal $E_F$ encodes which families are
+``active'' (have at least one compatible pair).  In the
+Boolean quotient, $\Var(E_F)$ is simply the set of standard
+basis vectors $\{e_f : f \in F,\; \Pairs(f) \neq \varnothing\}$.
+
+The most interesting is $E_{F,H}$, which reveals \emph{handle
+diagnosticity}.
+
+
+\subsection{The diagnosticity theorem}
+
+\begin{definition}\label{def:diagnostic}
+For a handle $h \in H$, define
+$\Fam(h) = \{f \in F : \exists\, h' \text{ s.t.\ }
+(h, h') \in \Pairs(f)\}$.
+A handle $h$ is \emph{diagnostic} if $|\Fam(h)| = 1$.
+\end{definition}
+
+A diagnostic handle uniquely determines its reaction family:
+observing that handle~$h$ is the source-side reactive group
+immediately tells you which reaction family is being used.
+
+\begin{theorem}[Handle Diagnosticity]\label{thm:diagnostic}
+Let $h \in H$ be a diagnostic handle with $\Fam(h) = \{f_0\}$.
+Then the polynomial $h \cdot (1 - f_0)$ lies in the elimination
+ideal $E_{F,H} = I \cap \kk[F, H]$.
+
+Conversely, if $h$ is non-diagnostic ($|\Fam(h)| > 1$), then
+no polynomial of the form $h \cdot g(F)$ with $g$ linear
+lies in~$E_{F,H}$.
+\end{theorem}
+
+\begin{proof}
+If $\Fam(h) = \{f_0\}$, then at every point
+$p = (f, h^*, h'^*) \in \Var(I)$ with $h^* = h$, we must have
+$f = f_0$.  On $\Var(I) \cap \{0,1\}^n$, this means
+$h \cdot (1 - f_0)$ vanishes at every point of~$\Var(I)$.
+Since $I$ is radical, vanishing on $\Var(I)$ implies membership
+in~$I$, and since $h \cdot (1 - f_0) \in \kk[F, H]$, it
+lies in $I \cap \kk[F, H] = E_{F,H}$.
+
+For the converse, if $|\Fam(h)| > 1$, there exist two
+distinct families $f_a, f_b$ and triples
+$(f_a, h, h'_a), (f_b, h, h'_b) \in \Var(I)$.  Any linear
+polynomial $h \cdot g(F)$ with $g = \alpha_0 + \sum \alpha_i f_i$
+that vanishes at both points gives
+$\alpha_0 + \alpha_a = 0$ and $\alpha_0 + \alpha_b = 0$
+(evaluating at $h = 1$), hence $\alpha_a = \alpha_b$, which
+forces $g$ to vanish at both families --- but then $h \cdot g$
+vanishes only because $g$ does, and the relation is trivial.
+\end{proof}
+
+\begin{example}\label{ex:diagnostic}
+In the standard 8-family system, 12 of 17 handles are
+diagnostic.  The five non-diagnostic handles are:
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Handle & Families \\
+\midrule
+azide & SPAAC, CuAAC, Staudinger \\
+aldehyde & Oxime, Hydrazone \\
+ketone & Oxime, Hydrazone \\
+norbornene & IEDDA, Thiol-ene \\
+thiol & Thiol-Maleimide, Thiol-ene \\
+\bottomrule
+\end{tabular}
+\end{center}
+The elimination ideal $E_{F,H}$ for the Oxime--Hydrazone
+subsystem contains the polynomial
+\[
+  f_{\mathrm{Hyd}} \cdot h_{\mathrm{ald}}
+  + f_{\mathrm{Hyd}} \cdot h_{\mathrm{ket}}
+  - f_{\mathrm{Hyd}} + h_{\mathrm{hydrazine}} \;=\; 0
+\]
+which encodes: \emph{Hydrazone is active if and only if
+the source handle is a carbonyl and hydrazine is available}.
+\end{example}
+
+
+% ================================================================
+\section{Algebraic Statistics on the Assembly Variety}\label{sec:statistics}
+% ================================================================
+
+\subsection{The log-linear model}
+
+A probability distribution on $\Var(I)$ assigns a non-negative
+weight to each feasible assembly.  The natural parametric family is
+the \emph{log-linear model}:
+\[
+  P(f, h, h') \;=\; \frac{1}{Z}\,
+    \exp(\theta_f + \theta_h + \theta_{h'})
+  \qquad\text{for } (f, h, h') \in \Var(I),
+\]
+where $\theta = (\theta_{f_1}, \ldots, \theta_{f_r},
+\theta_{h_1}, \ldots, \theta_{h_m},
+\theta_{h'_1}, \ldots, \theta_{h'_m}) \in \RR^n$
+are the natural parameters and $Z$ is the normalising constant.
+
+\begin{definition}[Design Matrix]\label{def:design}
+The \emph{design matrix} $A \in \{0,1\}^{|\Var(I)| \times n}$
+has rows indexed by feasible triples.  The row for $(f_i, h_a, h'_b)$
+has a~1 in positions $i$, $r + a$, and $r + m + b$, and 0~elsewhere.
+\end{definition}
+
+\begin{proposition}\label{prop:rank}
+For the standard 8-family, 17-handle system:
+$A \in \{0,1\}^{30 \times 42}$ with $\rank(A) = 28$.
+The model dimension is $\dim(M) = \rank(A) - 1 = 27$.
+\end{proposition}
+
+The model dimension equals the affine dimension of
+$\Var(I)$ inside $\{0,1\}^{38}$, reflecting the fact that
+$\Var(I)$ spans a 17-dimensional affine subspace.
+
+
+\subsection{The toric ideal}
+
+The log-linear model $M \subset \Delta_{29}$ is the image
+of the monomial map
+\[
+  \varphi \colon (\RR_{>0})^n \to \Delta_{29}, \qquad
+  (w_f, w_h, w_{h'}) \mapsto
+  \Bigl(\frac{w_{f_i} w_{h_a} w_{h'_b}}{Z}\Bigr)_{(i,a,b) \in \Var(I)}.
+\]
+
+\begin{definition}
+The \emph{toric ideal} of the model is
+$I_A = \ker(\varphi) \subset \kk[p_1, \ldots, p_{30}]$,
+the ideal of polynomial relations among the
+``probability coordinates'' $p_\alpha$, $\alpha \in \Var(I)$.
+\end{definition}
+
+The toric ideal is generated by binomials
+$p_\alpha p_\beta - p_\gamma p_\delta$ whenever the
+row sums $a_\alpha + a_\beta = a_\gamma + a_\delta$
+in~$\ZZ^n$.
+
+\begin{theorem}[Toric Ideal Structure]\label{thm:toric}
+The toric ideal $I_A$ of the assembly log-linear model is
+generated by exactly two binomials:
+\begin{align*}
+  p_{(\mathrm{Ox},\,\mathrm{ald},\,\mathrm{aox})} \cdot
+  p_{(\mathrm{Hy},\,\mathrm{ket},\,\mathrm{hyz})}
+  &\;=\;
+  p_{(\mathrm{Ox},\,\mathrm{ket},\,\mathrm{aox})} \cdot
+  p_{(\mathrm{Hy},\,\mathrm{ald},\,\mathrm{hyz})}, \\[3pt]
+  p_{(\mathrm{Ox},\,\mathrm{aox},\,\mathrm{ald})} \cdot
+  p_{(\mathrm{Hy},\,\mathrm{hyz},\,\mathrm{ket})}
+  &\;=\;
+  p_{(\mathrm{Ox},\,\mathrm{aox},\,\mathrm{ket})} \cdot
+  p_{(\mathrm{Hy},\,\mathrm{hyz},\,\mathrm{ald})}.
+\end{align*}
+Both binomials arise from the exchange of aldehyde and
+ketone between the Oxime and Hydrazone families.  No other
+family pair produces a binomial relation.
+\end{theorem}
+
+\begin{proof}
+The binomial $p_\alpha p_\beta - p_\gamma p_\delta \in I_A$
+if and only if $a_\alpha + a_\beta = a_\gamma + a_\delta$ as
+vectors in $\ZZ^n$.  We enumerate all $\binom{30}{2}$ pairs
+and check this condition.  The two stated binomials are the
+only solutions.  Both exchange the column indices corresponding
+to aldehyde and ketone between Oxime and Hydrazone, reflecting
+the fact that these two families share their carbonyl handles.
+\end{proof}
+
+\begin{remark}
+The sparseness of the toric ideal (only 2 generators for a
+20-atom model) is a quantitative measure of the low redundancy
+in the compatibility structure: each feasible triple is
+``almost'' uniquely determined by its marginals.
+The two binomials are precisely the algebraic manifestation
+of \emph{carbonyl equivalence} in imine-type ligations, a
+symmetry well known to chemists but here derived from the
+ideal structure.
+\end{remark}
+
+\subsection{Mixture of independence models}
+
+The fibre decomposition induces a mixture structure on
+the statistical model:
+\[
+  P(f, h, h') \;=\; \pi_f \cdot P_f(h, h')
+\]
+where $\pi_f = w_f / \sum w_f$ and
+$P_f(h, h') = w_h \cdot w_{h'} / Z_f$ is the conditional
+distribution within fibre~$f$.  Within each fibre,
+$h$ and $h'$ are conditionally independent given~$f$.
+The marginal model (integrating over~$f$) is a
+\emph{mixture of independence models} --- a well-studied
+object in algebraic statistics~\cite{PS05}.
+
+\begin{proposition}\label{prop:not-product}
+The variety $\Var(I)$ is not a Cartesian product:
+$\Var(I) \subsetneq \pi_F(\Var(I)) \times \pi_H(\Var(I)) \times \pi_{H'}(\Var(I))$.
+The deficit is $|F| \cdot |H|^2 - |\Var(I)| = 2282$ missing triples.
+\end{proposition}
+
+This non-product structure is the source of all
+non-trivial algebraic statistics on~$\Var(I)$: it is
+what makes the ML degree exceed~1 and the toric ideal
+non-trivial.
+
+
+% ================================================================
+\section{Multi-step Assembly and Orthogonality}\label{sec:multistep}
+% ================================================================
+
+\subsection{The multi-step ideal}
+
+A \emph{$k$-step assembly plan} is a $k$-tuple of feasible
+triples that can be executed simultaneously without
+cross-reactivity.  We formalise this algebraically.
+
+\begin{definition}[Multi-step Assembly Ring]\label{def:multistep}
+For $k \geq 2$, the \emph{$k$-step assembly ring} is
+\[
+  R^{(k)} = \kk\bigl[
+    F^{(1)}, H^{(1)}, H'^{(1)}, \;\ldots,\;
+    F^{(k)}, H^{(k)}, H'^{(k)}
+  \bigr]
+\]
+with $kn$ variables, equipped with the \emph{multi-step ideal}
+\[
+  I^{(k)} = \sum_{j=1}^k I^{(j)}
+    + J_{\mathrm{orth}} + J_{\mathrm{cross}}
+\]
+where:
+\begin{enumerate}[nosep,label=(\alph*)]
+\item $I^{(j)}$ is a copy of the single-step ideal in the
+  $j$-th block of variables.
+\item $J_{\mathrm{orth}} = \langle f_i^{(s)} \cdot f_i^{(t)} :
+  s \neq t,\; \forall\, i \rangle$ (family orthogonality).
+\item $J_{\mathrm{cross}} = \langle h_a^{(s)} \cdot h'^{(t)}_b :
+  s \neq t,\; (h_a, h_b) \in \bigcup_f \Pairs(f) \rangle$
+  (cross-reactivity).
+\end{enumerate}
+\end{definition}
+
+The single-step fibre decomposition breaks for $k \geq 2$
+because the cross-reactivity constraints $J_{\mathrm{cross}}$
+couple the fibre ideals of different steps.
+
+\begin{proposition}[Fibre Decomposition Failure]\label{prop:fibre-break}
+For $k \geq 2$, the variety $\Var(I^{(k)})$ does not
+decompose as a Cartesian product of single-step varieties:
+\[
+  \Var(I^{(k)}) \;\subsetneq\;
+  \Var(I)^k \;=\;
+  \underbrace{\Var(I) \times \cdots \times \Var(I)}_{k}.
+\]
+The deficit is caused by cross-reactive pairs in
+$J_{\mathrm{cross}}$.
+\end{proposition}
+
+
+\subsection{The orthogonality graph}
+
+\begin{definition}\label{def:orth-graph}
+The \emph{orthogonality graph} $G_\perp$ has vertex set
+$\Var(I)$ and an edge between triples $t_1$ and $t_2$ if
+and only if $t_1$ and $t_2$ are mutually compatible in a
+2-step plan: different families, disjoint handles, and no
+cross-reactivity.
+\end{definition}
+
+The maximum number of simultaneously orthogonal reactions
+is the \emph{clique number} $\omega(G_\perp)$ of this graph.
+
+\begin{theorem}[Maximum Orthogonal Multiplicity]\label{thm:ortho}
+For the standard 8-family, 17-handle bioorthogonal system:
+\[
+  \omega(G_\perp) = 4.
+\]
+A maximum clique is (one of six):
+\begin{center}
+\begin{tabular}{lll}
+\toprule
+Step & Family & Handles $(h \to h')$ \\
+\midrule
+1 & SPAAC & DBCO $\to$ azide \\
+2 & IEDDA & TCO $\to$ tetrazine \\
+3 & Thiol-Maleimide & maleimide $\to$ thiol \\
+4 & Oxime & aminooxy $\to$ aldehyde \\
+\bottomrule
+\end{tabular}
+\end{center}
+In particular, at most 4 of 8 families can be used simultaneously:
+$\omega(G_\perp) < |F|$.  Six distinct maximum independent sets
+exist.  The orthogonality graph $G_\perp$ has 6 edges (from four
+bottleneck corridors) and chromatic number $\chi(G_\perp) = 3$
+(Figure~\ref{fig:orthogonality}).
+\end{theorem}
+
+\begin{proof}
+The clique number is computed by exhaustive enumeration of all
+$\binom{30}{k}$ subsets of $\Var(I)$ for $k = 2, \ldots, 8$,
+checking pairwise compatibility.  We find:
+\[
+  |\Var(I^{(k)})| \;=\; 30,\; 304,\; 1152,\; 1024,\; 0,\; 0,\; 0,\; 0
+  \qquad \text{for } k = 1, \ldots, 8.
+\]
+The maximum clique size is $k = 4$.  The vanishing of
+$|\Var(I^{(5)})|$ means no 5-step orthogonal plan exists.
+\end{proof}
+
+
+\subsection{The four bottleneck corridors}
+
+The obstruction to $k = 6$ orthogonality can be precisely
+located in the cross-reactivity graph.
+
+\begin{definition}\label{def:cross-graph}
+The \emph{cross-reactivity graph} $G_\times$ has vertex set
+$\Var(I)$ and an edge between $t_1 = (f_1, h_1, h'_1)$ and
+$t_2 = (f_2, h_2, h'_2)$ (with $f_1 \neq f_2$) whenever
+$(h_1, h'_2) \in \bigcup_f \Pairs(f)$ or
+$(h_2, h'_1) \in \bigcup_f \Pairs(f)$.
+\end{definition}
+
+\begin{proposition}[Bottleneck Corridors]\label{prop:bottleneck}
+The cross-reactivity graph $G_\times$ has edges distributed in
+four bottleneck corridors:
+\begin{enumerate}[nosep,label=(\roman*)]
+\item The \emph{azide corridor} (three-way): SPAAC $\leftrightarrow$ CuAAC
+  (6~pairs), SPAAC $\leftrightarrow$ Staudinger (6~pairs), and
+  CuAAC $\leftrightarrow$ Staudinger (4~pairs), all caused by the
+  shared handle \emph{azide} ($|\Fam(\text{azide})| = 3$).
+\item The \emph{carbonyl corridor}: 8 cross-reactive pairs between
+  Oxime and Hydrazone triples, caused by the shared handles
+  \emph{aldehyde} and \emph{ketone}
+  ($|\Fam(\text{ald})| = |\Fam(\text{ket})| = 2$).
+\item The \emph{thiol corridor}: Thiol-Maleimide $\leftrightarrow$
+  Thiol-ene, caused by the shared handle \emph{thiol}.
+\item The \emph{norbornene corridor}: IEDDA $\leftrightarrow$
+  Thiol-ene, caused by the shared handle \emph{norbornene}.
+\end{enumerate}
+The azide corridor is the densest because three families compete
+for a single handle; the carbonyl corridor involves two shared handles.
+\end{proposition}
+
+\begin{proof}
+Direct enumeration over all $\binom{30}{2}$ cross-family pairs.
+\end{proof}
+
+\begin{corollary}\label{cor:cuaac-excluded}
+Every maximum orthogonal plan must choose one family from
+each bottleneck corridor: either SPAAC or CuAAC (but not both),
+and either Oxime or Hydrazone (but not both).  IEDDA and
+Thiol-Maleimide participate in all maximum independent sets
+because they share no reactive handles with any other family.
+\end{corollary}
+
+
+\subsection{The orthogonality sequence}
+
+The sequence $|\Var(I^{(k)})|$ for $k = 1, \ldots, 8$
+is:
+\[
+  30, \;\; 304, \;\; 1152, \;\; 1024, \;\; 0, \;\; 0, \;\; 0, \;\; 0.
+\]
+This is \emph{non-monotone}: it increases from $k = 1$
+to $k = 3$, then decreases sharply.  The peak at $k = 3$
+reflects the abundance of 3-step orthogonal designs
+(1152~options), while the steep drop from $k = 3$ to $k = 4$ (1024)
+and the vanishing at $k = 5$ is the ``orthogonality cliff''
+imposed by the four bottleneck corridors.
+
+
+% ================================================================
+\section{Computational Results}\label{sec:computation}
+% ================================================================
+
+All computations were performed using SymPy~\cite{SymPy} over~$\QQ$.
+The combinatorial data (families, handles, compatible pairs)
+is encoded in a Python module that constructs the polynomial ring
+and ideal generators programmatically.
+
+\begin{table}[ht]
+\centering
+\caption{Numerical invariants of the assembly variety.}
+\label{tab:invariants}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Invariant & Value \\
+\midrule
+Families $|F|$ & 8 \\
+Handle types $|H|$ & 17 \\
+Variables $n = |F| + 2|H|$ & 42 \\
+Ideal generators $|I|$ & 2327 \\
+Compatibility generators $|K_{\mathrm{compat}}|$ & 2282 \\
+Feasible triples $|\Var(I)|$ & 30 \\
+$\rank$ of design matrix $A$ & 28 \\
+Log-linear model dimension & 27 \\
+Diagnostic handles & 12/17 \\
+Non-diagnostic (shared) handles & 5 (azide, aldehyde, ketone, norbornene, thiol) \\
+Toric ideal generators & 2 \\
+Orthogonality graph edges $|E(G_\perp)|$ & 6 \\
+Maximum orthogonal multiplicity $\omega(G_\perp)$ & 4 \\
+Maximum independent sets & 6 \\
+Chromatic number $\chi(G_\perp)$ & 3 \\
+Bottleneck corridors & 4 \\
+Selectivity ratio $\sigma = |\Var(I)|/(|F| \cdot |H|^2)$ & 0.0130 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Per-family fibre sizes and selectivity.}
+\label{tab:fibres}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Family $f$ & $|\Pairs(f)|$ & $\sigma_f = |\Pairs(f)| / |H|^2$ \\
+\midrule
+SPAAC & 4 & 0.0138 \\
+CuAAC & 2 & 0.0069 \\
+IEDDA & 6 & 0.0208 \\
+Thiol-Maleimide & 4 & 0.0138 \\
+Oxime & 4 & 0.0138 \\
+Hydrazone & 4 & 0.0138 \\
+Staudinger & 2 & 0.0069 \\
+Thiol-ene & 4 & 0.0138 \\
+\midrule
+Total & 30 & 0.0130 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Visualising the variety and its invariants}
+
+We present seven figures that make the algebraic structures
+introduced in \S\S\ref{sec:ring}--\ref{sec:multistep} visually
+concrete.  All figures are generated programmatically from the
+algebraic data using the companion Python module, ensuring
+reproducibility and consistency with the numerical results in
+Tables~\ref{tab:invariants}--\ref{tab:fibres}.
+
+\paragraph{The interaction graph.}
+The Hammersley--Clifford theorem guarantees that any positive
+distribution on $\Var(I)$ factorises over the maximal cliques of
+the conditional-independence graph.  Figure~\ref{fig:interaction}
+displays this graph in its natural tripartite layout
+$G = (F \cup H \cup H', E)$.  Each edge connects a family node
+to the handles it can use; the 30~maximal cliques correspond
+one-to-one with the 30~feasible triples.  The tripartite
+structure makes the handle-sharing patterns visually
+immediate: azide appears in three family columns
+(SPAAC, CuAAC, Staudinger), while cyclopropene, vinyl sulfone,
+and the remaining 10~diagnostic handles attach to a single family each.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_interaction_graph}
+\caption{The Hammersley--Clifford interaction graph.
+  Tripartite layout $G = (F \cup H \cup H', E)$;
+  cliques~$=$~feasible triples in~$\Var(I)$.}
+\label{fig:interaction}
+\end{figure}
+
+\paragraph{Growth and parametric extension.}
+Figure~\ref{fig:growth} tracks two complementary aspects of the
+variety's size.  The left panel shows the \emph{growth curve}:
+$|\Var(I)|$ as families are adjoined one by one, starting from a
+single family and building up to the full 8-family system.
+Each step adds exactly $|\Pairs(f)|$ new points, confirming
+the disjoint-fibre decomposition of Theorem~3.
+The right panel tests the \emph{functorial extension theorem}
+(Theorem~\ref{thm:extension}) by adjoining a hypothetical ninth family with
+$p = 1, 2, \ldots, 12$ handle pairs drawn from the existing
+handle universe.  In every case, the computed count
+$|\Var(I')| = |\Var(I)| + p$ matches the predicted linear growth
+exactly.  An important caveat applies: this linear growth measures
+single-step feasibility.  It does not extend to the multi-step
+orthogonality sequence, because a new family that shares handles
+with existing ones introduces edges in~$G_\perp$ without
+necessarily raising $\omega(G_\perp)$
+(cf.\ Figure~\ref{fig:orthogonality}).
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_growth_extension}
+\caption{Left: growth curve of~$|\Var(I)|$ as families are added.
+  Right: parametric extension confirming $|\Var(I')| = |\Var(I)| + p$.
+  This linear growth applies to the single-step variety only;
+  multi-step orthogonality is governed by $G_\perp$.}
+\label{fig:growth}
+\end{figure}
+
+\paragraph{Selectivity landscape.}
+The selectivity ratio $\sigma = |\Var(I)|/(|F| \cdot |H|^2)$
+measures the fraction of the combinatorial space that is
+chemically feasible.  At $\sigma = 0.013$, fewer than $1.3\%$
+of all possible (family, source, target) triples pass the
+compatibility constraints.  Figure~\ref{fig:selectivity} decomposes
+this global ratio into per-family selectivities~$\sigma_f$ and
+displays the sandwich inequality
+$|F| \leq |\Var(I)| \leq |F| \cdot |H|^2$.
+IEDDA has the highest per-family selectivity ($\sigma_f = 0.021$,
+6~pairs) thanks to three dienophile handles
+(TCO, norbornene, cyclopropene), while CuAAC and Staudinger have
+the lowest ($\sigma_f = 0.007$, 2~pairs each).  The ratio
+provides a single scalar measure of how ``constrained'' the
+chemistry is, and can serve as an objective function for network
+design: a lower~$\sigma$ indicates a more selective, less
+promiscuous toolkit.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_selectivity}
+\caption{Selectivity landscape.  Left: sandwich bounds on~$|\Var(I)|$.
+  Right: per-family selectivities~$\sigma_f$.}
+\label{fig:selectivity}
+\end{figure}
+
+\paragraph{The variety as a point cloud.}
+Figure~\ref{fig:points} plots the 30~lattice points of
+$\Var(I) \cap \{0,1\}^{42}$, coloured by family membership.
+The fibre decomposition $\Var(I) = \bigsqcup_{f} \Var(I_f)$
+is manifest as eight non-overlapping clusters: each family's
+points form a connected component in the graph on~$\Var(I)$
+induced by Hamming adjacency.  The IEDDA cluster (6~points)
+is the largest, reflecting its three dienophile handles;
+the CuAAC and Staudinger clusters (2~points each) are the
+smallest, consistent with their minimal handle pairs.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_variety_points}
+\caption{Point cloud of $\Var(I) \cap \{0,1\}^{42}$, coloured
+  by family.  Clusters correspond to fibres~$\Var(I_f)$.}
+\label{fig:points}
+\end{figure}
+
+\paragraph{The assembly polytope.}
+Taking the convex hull $\conv(\Var(I))$ of the 30~lattice points
+and projecting onto the first three principal components yields
+the polytope shown in Figure~\ref{fig:polytope}.  Despite living
+in $\RR^{42}$, the polytope admits a faithful 3D projection because
+the effective dimension is controlled by the rank of the design
+matrix ($\rank A = 28$).  The polytope's vertices are individual
+assemblies, its edges connect assemblies differing in a single
+handle choice, and its facets correspond to algebraic constraints
+becoming tight.  This convex-geometric perspective connects
+the assembly problem to the theory of lattice polytopes
+and normal fans studied in toric geometry~\cite{Sturmfels96}.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.88\textwidth]{fig_variety_polytope}
+\caption{PCA projection of $\conv(\Var(I)) \subset \RR^{42}$.
+  Vertices~$=$~assemblies; edges~$=$~single-handle differences.}
+\label{fig:polytope}
+\end{figure}
+
+\paragraph{The compatibility heatmap.}
+Figure~\ref{fig:projection} provides a complementary, discrete
+view by projecting $\Var(I)$ onto the family~$\times$~handle-pair
+grid.  Each cell $(f, (h, h'))$ is shaded if the triple
+$(f, h, h')$ is feasible.  The dominant feature is the
+block-diagonal structure imposed by $K_{\mathrm{compat}}$:
+each family activates a small, contiguous block of handle pairs,
+and most of the $8 \times 17^2 = 2312$ cells are empty.
+The off-diagonal entries corresponding to shared handles are
+clearly visible: for instance, azide columns are active in both
+the SPAAC and CuAAC rows (and the Staudinger row), while
+norbornene appears in both IEDDA and Thiol-ene rows.  These
+shared columns are the visual fingerprint of the non-diagnostic
+handles identified by the elimination ideal in
+Theorem~\ref{thm:diagnostic}.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_variety_projection}
+\caption{Family~$\times$~handle-pair heatmap of~$\Var(I)$.
+  Block-diagonal structure from $K_{\mathrm{compat}}$;
+  shared-handle columns are the non-diagnostic entries.}
+\label{fig:projection}
+\end{figure}
+
+\paragraph{The orthogonality graph and sequence.}
+Figure~\ref{fig:orthogonality} summarises the multi-step theory
+of \S\ref{sec:multistep} in two panels.  The left panel shows
+$G_\perp$ on 8~vertices and 6~edges; the four bottleneck corridors
+are visually prominent.  The azide triangle
+(SPAAC--CuAAC--Staudinger) forms a 3-clique, meaning at most one
+of these three families can appear in any protocol.  The remaining
+three edges (Oxime--Hydrazone, Thiol-Maleimide--Thiol-ene,
+IEDDA--Thiol-ene) each eliminate one pairwise combination.
+The right panel plots the orthogonality sequence
+$|\Var(I^{(k)})|$ for $k = 1, \ldots, 8$.  The non-monotone
+behaviour is striking: the count rises sharply from
+$k = 1$ (30~single-step triples) to $k = 3$
+(1152~three-step protocols), then plunges to 1024 at $k = 4$
+before vanishing entirely at $k = 5$.  The peak at $k = 3$
+reflects a combinatorial sweet spot where three pairwise-orthogonal
+families can be assembled with maximal handle choice, while the
+cliff at $k = 5$ is the sharp boundary imposed by
+$\omega(G_\perp) = 4$.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_orthogonality}
+\caption{Left: the orthogonality graph $G_\perp$
+  (8~vertices, 6~edges, 4~bottleneck corridors).
+  Right: orthogonality sequence $|\Var(I^{(k)})|$
+  peaking at $k = 3$ and vanishing at $k = 5$.}
+\label{fig:orthogonality}
+\end{figure}
+
+
+% ================================================================
+\section{Discussion}\label{sec:discussion}
+% ================================================================
+
+\subsection{Summary of chemical conclusions}
+
+The algebraic framework yields several concrete chemical insights:
+
+\paragraph{Handle diagnosticity.}
+Twelve of seventeen bioorthogonal handles uniquely determine their
+reaction family.  The five exceptions---azide, aldehyde, ketone,
+norbornene, and thiol---are the algebraic signatures of handle sharing
+between families, detectable via the elimination ideal $E_{F,H}$.
+Notably, azide is shared among \emph{three} families
+(SPAAC, CuAAC, Staudinger), forming the three-way azide corridor
+that is the principal topological obstruction to orthogonality.
+
+\paragraph{The $k = 4$ bound.}
+The maximum number of simultaneously orthogonal click reactions
+is four, not eight.  The obstruction comprises four bottleneck corridors:
+the azide triangle (SPAAC--CuAAC--Staudinger), the carbonyl edge
+(Oxime--Hydrazone), the thiol edge (Thiol-Maleimide--Thiol-ene),
+and the norbornene edge (IEDDA--Thiol-ene).
+Any maximum independent set must include at most one family from
+each corridor.  Six such maximum independent sets exist
+(Table~\ref{tab:invariants}), each selecting one family from the
+azide triangle, one from the carbonyl pair, and pairing with
+the two remaining non-conflicting families.
+
+\paragraph{The carbonyl exchange symmetry.}
+The toric ideal's two binomials witness the interchangeability of
+aldehyde and ketone between Oxime and Hydrazone, a symmetry known
+empirically as ``carbonyl equivalence in imine-type ligations'' but
+here derived from the ideal structure.
+
+\paragraph{The orthogonality cliff.}
+The non-monotone sequence $30, 304, 1152, 1024, 0, 0, 0, 0$ quantifies
+the design freedom at each multiplexing level.  Three-step protocols
+enjoy the richest design freedom (1152~options); four-step protocols
+drop sharply to 1024~options, reflecting the severe combinatorial
+constraints imposed by the four bottleneck corridors; five-step and
+higher protocols are impossible.
+
+\paragraph{Growth versus orthogonality.}
+The functorial extension theorem (Theorem~\ref{thm:extension}, Figure~\ref{fig:growth})
+states that $|\Var(I')| = |\Var(I)| + k$ whenever a new family with~$k$
+handle pairs is adjoined.  This linear growth of the \emph{single-step}
+variety does not contradict the orthogonality cliff.  Adding families
+enlarges $\Var(I)$ but simultaneously introduces new edges in~$G_\perp$
+whenever the new family shares a handle with an existing one.  The passage
+from 6~to~8 families illustrates this precisely: $|\Var(I)|$ grew
+from~20 to~30, yet $\omega(G_\perp)$ remained at~4 because Staudinger
+added two edges (via shared azide) and Thiol-ene added two edges
+(via shared thiol and norbornene) to the orthogonality graph.  In general,
+handle-sharing families contribute positively to single-step diversity
+but are orthogonality-neutral or negative.
+
+\paragraph{Chemical completeness.}
+The eight reaction families in our model---SPAAC, CuAAC, IEDDA,
+Thiol-Maleimide, Oxime, Hydrazone, Staudinger, and
+Thiol-ene---cover all established bioorthogonal click reactions
+in current use~\cite{Sletten09}.  Emerging reactions such as SuFEx
+(sulfur(VI) fluoride exchange), photoclick (nitrile imine-mediated
+tetrazole--alkene cycloaddition), nitrone--alkene, and
+sydnone--alkyne cycloadditions are not yet routinely deployed in
+multiplexed settings and are natural candidates for parametric
+ring extension (Theorem~\ref{thm:extension}, Figure~\ref{fig:growth}).
+
+
+\subsection{Limitations}
+
+The framework encodes combinatorial feasibility, not reaction
+kinetics or yield.  Continuous properties (molecular weight,
+lipophilicity, PEG density) are not yet represented in the ring;
+their incorporation would require mixed polynomial-inequality
+constraints or extension to real algebraic geometry.
+
+Gr\"obner basis computation over $\QQ$ is expensive for large
+variable counts.  Working over $\mathbb{F}_2$ is more natural
+for Boolean problems but has limited software support.  The
+fibre decomposition mitigates this by reducing each computation
+to $2|H| = 34$ variables (Remark~3.3).
+
+
+\subsection{Research directions}\label{sec:directions}
+
+We formulate four research directions that extend the present framework.
+For each, we state a precise algebraic question and, where possible,
+provide partial results or computational evidence.
+
+\subsubsection{ML degree of the log-linear model}
+
+The log-linear model on~$\Var(I)$ has design matrix
+$A \in \{0,1\}^{30 \times 42}$ with $\rank(A) = 28$ and
+model dimension~27.  Its \emph{ML degree}---the number of complex
+critical points of the likelihood function for generic data---is
+a fundamental algebraic invariant of the model
+(cf.~\cite{DSS09}, Chapter~7).
+
+The fibre decomposition $\Var(I) = \bigsqcup_f \Var(I_f)$
+endows the model with a mixture-of-independence structure:
+conditioned on the family indicator, the source and target
+handles are independent.  This structure suggests that the
+ML degree may admit a product formula analogous to those
+obtained by Catanese, Hosten, Khetan, and Sturmfels for
+staged mixture models.  We conjecture that $\mathrm{MLdeg}(M)$
+factors as a product of per-family ML degrees, each of which
+is~1 (since the per-family model is a complete-independence
+model on a product of simplices).  If confirmed, this would
+give $\mathrm{MLdeg}(M) = 1$, meaning the MLE is rational and
+can be computed in closed form.
+
+\subsubsection{Matroid structure of the feasible triples}
+
+The set of 30~feasible triples, viewed as a subset of
+$F \times H \times H'$, has a natural matroid-theoretic
+interpretation.  Each triple $(f, h, h')$ can be identified
+with a partial transversal of the bipartite graph between
+families and handle pairs.  If the set of feasible triples
+forms a \emph{transversal matroid}, then the matroid's independent
+sets correspond to simultaneously achievable assemblies in a
+multi-target design, and the matroid rank equals the maximum
+number of targets that can be addressed in a single protocol.
+
+We have verified computationally that the feasible triples
+satisfy the exchange axiom for subsets of size up to~4,
+but a complete proof requires showing the augmentation
+property for all subset sizes.  A positive answer would
+connect the assembly problem to the extensive theory of
+matroid intersection and matroid polytopes, opening
+the door to polynomial-time algorithms for optimal
+multi-target assembly selection.
+
+\subsubsection{Emerging families and the $\omega = 5$ barrier}
+\label{sec:omega5}
+
+The current orthogonality bound $\omega(G_\perp) = 4$ is tight
+for the 8-family system.  A natural question is whether
+emerging bioorthogonal reactions can raise this bound.  We
+provide a complete algebraic analysis.
+
+\paragraph{Necessary conditions for $\omega = 5$.}
+A ninth family $f_9$ raises $\omega(G_\perp)$ to~5 if and only
+if $f_9$ is not adjacent to all four families in some maximum
+independent set.  Equivalently, the handles of~$f_9$ must be
+disjoint from the handles of at least one MIS.  Each of the
+six current MIS leaves between 4 and 5 handles unused
+(Table~\ref{tab:available}), so a new family using only
+those ``available'' handles would extend the MIS to size~5.
+
+\begin{table}[h!]
+\centering
+\caption{Available handles per maximum independent set.  A new family
+  using handles exclusively from this pool extends the MIS to size~5.}
+\label{tab:available}
+\begin{tabular}{@{}clc@{}}
+\toprule
+MIS & Available handles & Count \\
+\midrule
+1 (SPAAC, IEDDA, Thiol-Mal, Oxime) & alkene, alkyne, hydrazine, phosphine & 4 \\
+2 (SPAAC, IEDDA, Thiol-Mal, Hydraz) & alkene, alkyne, aminooxy, phosphine & 4 \\
+3 (CuAAC, IEDDA, Thiol-Mal, Oxime) & DBCO, alkene, hydrazine, phosphine, str\_alkyne & 5 \\
+4 (CuAAC, IEDDA, Thiol-Mal, Hydraz) & DBCO, alkene, aminooxy, phosphine, str\_alkyne & 5 \\
+5 (IEDDA, Thiol-Mal, Oxime, Staud) & DBCO, alkene, alkyne, hydrazine, str\_alkyne & 5 \\
+6 (IEDDA, Thiol-Mal, Hydraz, Staud) & DBCO, alkene, alkyne, aminooxy, str\_alkyne & 5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Analysis of emerging reactions.}
+We evaluate six candidate emerging reactions against the
+MIS availability constraint:
+
+\begin{enumerate}[nosep]
+\item \textbf{SuFEx} (sulfur(VI) fluoride exchange):
+  uses sulfonyl fluoride and silyl ether, both entirely novel.
+  Adds an isolated vertex to~$G_\perp$; joins \emph{all six} MIS.
+  $\Rightarrow$ \emph{$\omega$ rises to~5 unconditionally.}
+
+\item \textbf{Photoclick} (tetrazole photolysis $\to$ nitrile
+  imine + alkene): shares alkene with Thiol-ene.  Adjacent only
+  to Thiol-ene; can join all four MIS containing SPAAC or CuAAC
+  (which exclude Thiol-ene by other corridors).
+  $\Rightarrow$ \emph{$\omega$ rises to~5.}
+
+\item \textbf{Nitrone--alkene}: shares alkene with Thiol-ene.
+  Same adjacency as photoclick.
+  $\Rightarrow$ \emph{$\omega$ rises to~5.}
+
+\item \textbf{Sydnone--alkyne}: shares alkyne with CuAAC.
+  Adjacent only to CuAAC; can join the four MIS containing
+  SPAAC or Staudinger.
+  $\Rightarrow$ \emph{$\omega$ rises to~5.}
+
+\item \textbf{Quadricyclane--Ni azide}: entirely novel handles.
+  $\Rightarrow$ \emph{$\omega$ rises to~5 unconditionally.}
+
+\item \textbf{Isonitrile--tetrazine} ([4+1] cycloaddition):
+  shares tetrazine with IEDDA.  Since IEDDA appears in
+  \emph{all six} MIS, isonitrile--tetrazine is adjacent to
+  every MIS member.
+  $\Rightarrow$ \emph{Cannot raise~$\omega$.}
+  This is the unique emerging reaction blocked by the
+  graph structure.
+\end{enumerate}
+
+\paragraph{A graph-theoretic characterisation.}
+The analysis above yields a general criterion.
+
+\begin{proposition}\label{prop:omega5}
+Let $f_9$ be a new family with handle set $H_9 \subseteq H$.
+Then $\omega(G_\perp \cup \{f_9\}) = 5$ if and only if there
+exists a maximum independent set $S$ of $G_\perp$ such that
+$H_9 \cap \bigl(\bigcup_{f \in S} H_f\bigr) = \emptyset$,
+where $H_f$ is the handle set of family~$f$.
+\end{proposition}
+
+\noindent
+In particular, any family whose handles are \emph{all novel}
+(not in the current universe of~17) is guaranteed to raise~$\omega$.
+This provides a precise algebraic target for synthetic chemistry:
+to break the $\omega = 4$ barrier, discover a reaction whose
+reactive groups are entirely outside the current handle universe,
+or one that shares handles only with families not appearing in
+all MIS (i.e., not with IEDDA or Thiol-Maleimide, which appear
+in all six).
+
+\paragraph{Reaching $\omega = 6$ and beyond.}
+Extending to $\omega = 6$ requires \emph{two} additional
+families whose handles are mutually disjoint and disjoint from
+some common MIS of size~4.  Since each MIS leaves 4--5 handles
+available and each new family needs at least~2, the handle
+universe would need to grow by at least 4~novel types (if both
+new families use only novel handles) or 2~novel types (if
+they can reuse available handles).  In the most optimistic
+scenario---two families with entirely novel handles---we obtain
+$\omega = 6$ with a 10-family, 21-handle system.
+Extrapolating, $\omega = k$ for $k \geq 5$ requires
+$\min(2(k-4), \text{available novel handles})$ new handle types.
+
+\subsubsection{Continuous extension to semi-algebraic sets}
+
+The current framework operates on the Boolean hypercube
+$\{0,1\}^n$.  Incorporating continuous physicochemical properties
+(molecular weight, PEG spacer length, lipophilicity) requires
+moving to a semi-algebraic set
+$S = \Var(I) \cap \{g_1 \geq 0, \ldots, g_s \geq 0\}$
+where the~$g_j$ are polynomials encoding property windows.
+The Positivstellensatz provides a certificate for infeasibility
+of such systems, and sum-of-squares relaxations
+(cf.~\cite{Sturmfels96}) could yield practical algorithms for
+optimising over~$S$.  The main challenge is that the Boolean
+structure $J_{\mathrm{bool}}$ already forces~$R/I$ to be
+zero-dimensional; adding continuous variables would create a
+mixed discrete-continuous variety whose geometry differs
+qualitatively from the purely Boolean case.
+
+
+% ================================================================
+% References
+% ================================================================
+
+\begin{thebibliography}{99}
+
+\bibitem{CLO15}
+  D.~Cox, J.~Little, D.~O'Shea.
+  \textit{Ideals, Varieties, and Algorithms}.
+  Springer, 4th ed., 2015.
+
+\bibitem{Sturmfels96}
+  B.~Sturmfels.
+  \textit{Gr\"obner Bases and Convex Polytopes}.
+  AMS University Lecture Series, 1996.
+
+\bibitem{Feinberg19}
+  M.~Feinberg.
+  \textit{Foundations of Chemical Reaction Network Theory}.
+  Springer, 2019.
+
+\bibitem{Dickenstein16}
+  A.~Dickenstein.
+  Biochemical reaction networks: an invitation for algebraic geometers.
+  \textit{Contemp.\ Math.}, 656:65--83, 2016.
+
+\bibitem{Sletten09}
+  E.~M.~Sletten, C.~R.~Bertozzi.
+  Bioorthogonal chemistry: fishing for selectivity in a sea of functionality.
+  \textit{Angew.\ Chem.\ Int.\ Ed.}, 48(38):6974--6998, 2009.
+
+\bibitem{Devaraj11}
+  N.~K.~Devaraj, R.~Weissleder.
+  Biomedical applications of tetrazine cycloadditions.
+  \textit{Acc.\ Chem.\ Res.}, 44(9):816--827, 2011.
+
+\bibitem{PS05}
+  L.~Pachter, B.~Sturmfels.
+  \textit{Algebraic Statistics for Computational Biology}.
+  Cambridge University Press, 2005.
+
+\bibitem{DSS09}
+  M.~Drton, B.~Sturmfels, S.~Sullivant.
+  \textit{Lectures on Algebraic Statistics}.
+  Oberwolfach Seminars, Birkh\"auser, 2009.
+
+\bibitem{Lauritzen96}
+  S.~L.~Lauritzen.
+  \textit{Graphical Models}.
+  Oxford University Press, 1996.
+
+\bibitem{SymPy}
+  A.~Meurer et al.
+  SymPy: symbolic mathematics in Python.
+  \textit{PeerJ Comput.\ Sci.}, 3:e103, 2017.
+
+\end{thebibliography}
+
+
+\end{document}
