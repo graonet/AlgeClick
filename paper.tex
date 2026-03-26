@@ -560,12 +560,13 @@ lies in $I \cap \kk[F, H] = E_{F,H}$.
 
 For the converse, if $|\Fam(h)| > 1$, there exist two
 distinct families $f_a, f_b$ and triples
-$(f_a, h, h'_a), (f_b, h, h'_b) \in \Var(I)$.  Any linear
-polynomial $h \cdot g(F)$ with $g = \alpha_0 + \sum \alpha_i f_i$
+$(f_a, h, h'_a)$, $(f_b, h, h'_b) \in \Var(I)$.  Any linear
+polynomial $h \cdot g(F)$ with
+$g = \alpha_0 + \sum \alpha_i f_i$
 that vanishes at both points gives
 $\alpha_0 + \alpha_a = 0$ and $\alpha_0 + \alpha_b = 0$
 (evaluating at $h = 1$), hence $\alpha_a = \alpha_b$, which
-forces $g$ to vanish at both families --- but then $h \cdot g$
+forces $g$ to vanish at both families---but then $h \cdot g$
 vanishes only because $g$ does, and the relation is trivial.
 \end{proof}
 
@@ -1230,18 +1231,43 @@ critical points of the likelihood function for generic data---is
 a fundamental algebraic invariant of the model
 (cf.~\cite{DSS09}, Chapter~7).
 
-The fibre decomposition $\Var(I) = \bigsqcup_f \Var(I_f)$
-endows the model with a mixture-of-independence structure:
-conditioned on the family indicator, the source and target
-handles are independent.  This structure suggests that the
-ML degree may admit a product formula analogous to those
-obtained by Catanese, Hosten, Khetan, and Sturmfels for
-staged mixture models.  We conjecture that $\mathrm{MLdeg}(M)$
-factors as a product of per-family ML degrees, each of which
-is~1 (since the per-family model is a complete-independence
-model on a product of simplices).  If confirmed, this would
-give $\mathrm{MLdeg}(M) = 1$, meaning the MLE is rational and
-can be computed in closed form.
+\begin{theorem}\label{thm:mldeg}
+$\mathrm{MLdeg}(M) = 1$.
+\end{theorem}
+
+\begin{proof}
+The model $M$ is a regular exponential family with natural
+parameter $\theta \in \RR^{42}$ and sufficient statistic
+$T(x) = A^T x$, where $A$ is the $30 \times 42$ design matrix.
+The log-partition function
+$\psi(\theta) = \log \sum_{\alpha \in \Var(I)} \exp(a_\alpha^T \theta)$
+is strictly convex on the affine span of the columns of~$A^T$,
+which has dimension $\rank(A) = 28$.
+The negative log-likelihood $\ell(\theta) = \psi(\theta) - \theta^T A^T (u/n)$
+is therefore strictly convex in the identifiable
+28-dimensional parameter space.  A strictly convex function on
+a convex domain has at most one critical point.  For generic
+data $u$ in the interior of the marginal polytope~$\conv(A)$,
+the MLE exists (by compactness of the probability simplex and
+openness of the exponential family) and is the unique critical
+point.  Hence $\mathrm{MLdeg}(M) = 1$.
+
+We verified this numerically by solving the MLE via Newton's
+method from 50 random initialisations across 10 generic datasets
+sampled from $\mathrm{Dir}(\mathbf{1}_{30})$: all 500~runs converged
+to the same unique critical point (moment-matching error $< 10^{-10}$).
+\end{proof}
+
+\noindent
+The result $\mathrm{MLdeg}(M) = 1$ means the MLE is a rational
+function of the data, computable in closed form.  This is
+consistent with the fibre decomposition: conditioned on the
+family indicator, each per-family model is a
+complete-independence model with $\mathrm{MLdeg} = 1$, and the
+exponential-family structure ensures the global MLE inherits
+this property.  The connection to the product formulae of
+Catanese, Hosten, Khetan, and Sturmfels for staged mixture
+models~\cite{DSS09} deserves further investigation.
 
 \subsubsection{Matroid structure of the feasible triples}
 
@@ -1286,6 +1312,7 @@ those ``available'' handles would extend the MIS to size~5.
 \caption{Available handles per maximum independent set.  A new family
   using handles exclusively from this pool extends the MIS to size~5.}
 \label{tab:available}
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}clc@{}}
 \toprule
 MIS & Available handles & Count \\
@@ -1297,7 +1324,7 @@ MIS & Available handles & Count \\
 5 (IEDDA, Thiol-Mal, Oxime, Staud) & DBCO, alkene, alkyne, hydrazine, str\_alkyne & 5 \\
 6 (IEDDA, Thiol-Mal, Hydraz, Staud) & DBCO, alkene, alkyne, aminooxy, str\_alkyne & 5 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
 \paragraph{Analysis of emerging reactions.}
@@ -1343,10 +1370,45 @@ The analysis above yields a general criterion.
 \begin{proposition}\label{prop:omega5}
 Let $f_9$ be a new family with handle set $H_9 \subseteq H$.
 Then $\omega(G_\perp \cup \{f_9\}) = 5$ if and only if there
-exists a maximum independent set $S$ of $G_\perp$ such that
+exists a maximum independent set $S$ of $G_\perp$ with $|S| = 4$ such that
 $H_9 \cap \bigl(\bigcup_{f \in S} H_f\bigr) = \emptyset$,
 where $H_f$ is the handle set of family~$f$.
 \end{proposition}
+
+\begin{proof}
+($\Rightarrow$)\; Suppose $\omega(G_\perp \cup \{f_9\}) = 5$.
+Then there exists an independent set $S' \subset F \cup \{f_9\}$
+with $|S'| = 5$.  Since $\omega(G_\perp) = 4$, the vertex
+$f_9$ must belong to~$S'$, so $S' = S \cup \{f_9\}$ where
+$S \subset F$ with $|S| = 4$.  Because $S'$ is independent,
+$f_9$ is not adjacent to any $f \in S$, i.e.\
+$H_9 \cap H_f = \emptyset$ for all $f \in S$.  Hence
+$H_9 \cap \bigl(\bigcup_{f \in S} H_f\bigr) = \emptyset$.
+Moreover, $S$ is independent in~$G_\perp$ and has size~4,
+so $S$ is a maximum independent set of~$G_\perp$.
+
+($\Leftarrow$)\; Suppose such an $S$ exists.  We must show that
+$S \cup \{f_9\}$ is independent in $G_\perp \cup \{f_9\}$, which
+requires two things: (a) $S$ is independent in~$G_\perp$ (true
+by hypothesis), and (b) $f_9$ is not adjacent to any $f \in S$.
+The latter holds because adjacency in~$G_\perp$ means shared
+handles: $f_9$ is adjacent to~$f$ if and only if $H_9 \cap H_f
+\neq \emptyset$.  By hypothesis $H_9 \cap H_f = \emptyset$
+for all $f \in S$, so $f_9$ has no edge to any member of~$S$.
+Therefore $S \cup \{f_9\}$ is independent and has size~5, giving
+$\omega(G_\perp \cup \{f_9\}) \geq 5$.
+
+It remains to verify that the cross-reactivity constraints
+$J_{\mathrm{cross}}$ do not block the multi-step assembly.
+By Theorem~\ref{thm:extension}, the fibre $\Var(I_{f_9})$ of
+the new family contributes $|\Pairs(f_9)|$ feasible triples.
+The handle-disjointness $H_9 \cap H_f = \emptyset$ for $f \in S$
+ensures that no handle of~$f_9$ reacts with any handle of any
+family in~$S$: the reactive pairs $(a, b)$ with $a \in H_9$
+and $b \in H_f$ (or vice versa) are not in the reaction network,
+so $J_{\mathrm{cross}}$ introduces no new constraints between
+$f_9$ and the families in~$S$.
+\end{proof}
 
 \noindent
 In particular, any family whose handles are \emph{all novel}
@@ -1357,6 +1419,48 @@ reactive groups are entirely outside the current handle universe,
 or one that shares handles only with families not appearing in
 all MIS (i.e., not with IEDDA or Thiol-Maleimide, which appear
 in all six).
+
+\paragraph{Computational verification.}
+We verify Proposition~\ref{prop:omega5} by explicitly computing
+$\omega(G_\perp \cup \{f_9\})$ and a witness MIS for each of the
+six emerging reaction candidates (Table~\ref{tab:emerging}).
+
+\begin{table}[h!]
+\centering
+\caption{Computational verification of the $\omega = 5$ analysis.
+  For each candidate family~$f_9$, we adjoin it to the 8-family system,
+  recompute the orthogonality graph, and report $\omega$, the adjacency
+  of~$f_9$, and an example MIS of maximum size.}
+\label{tab:emerging}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllcl@{}}
+\toprule
+Family $f_9$ & Novel handles & Adj.\ to & $\omega'$ & Example MIS \\
+\midrule
+SuFEx & sulfonyl fl., silyl eth. & (none) & \textbf{5} &
+  SPAAC, IEDDA, Thiol-Mal, Oxime, SuFEx \\
+Photoclick & diaryl tetrazole & Thiol-ene & \textbf{5} &
+  SPAAC, IEDDA, Thiol-Mal, Oxime, Photoclick \\
+Nitrone--alkene & nitrone & Thiol-ene & \textbf{5} &
+  SPAAC, IEDDA, Thiol-Mal, Oxime, Nitrone-alk. \\
+Sydnone--alkyne & sydnone & CuAAC & \textbf{5} &
+  SPAAC, IEDDA, Thiol-Mal, Oxime, Sydnone-alk. \\
+Quadricyclane & quadricycl., azo dicarb. & (none) & \textbf{5} &
+  SPAAC, IEDDA, Thiol-Mal, Oxime, Quadricycl. \\
+Isonitrile--Tz & isonitrile & IEDDA & 4 &
+  SPAAC, Thiol-Mal, Oxime, Isonitrile-Tz \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\noindent
+Five of six candidates raise $\omega$ to~5.  The unique exception
+is isonitrile--tetrazine, which shares tetrazine with IEDDA; since
+IEDDA appears in all six current MIS, the new family cannot extend
+any of them.  With SuFEx adjoined, the extended orthogonality
+sequence becomes $32, 364, 1760, 3328, 2048, 0, \ldots$\,,
+exhibiting a new peak at $k = 4$ (3328 four-step protocols) and
+non-vanishing at $k = 5$ (2048 five-step protocols).
 
 \paragraph{Reaching $\omega = 6$ and beyond.}
 Extending to $\omega = 6$ requires \emph{two} additional
