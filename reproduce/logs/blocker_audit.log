@@ -1,0 +1,18 @@
+blocker projection identity, exhaustive over one-hot subcodes
+
+profile       codes    checked   failures
+2x2              16         16          0
+2x2x2           256        256          0
+2x3x2          4096       4096          0
+
+total codes enumerated : 4368
+of which empty codes (checked, not skipped) : 3
+failures : 0
+elapsed  : 0.8 s
+
+chemical instance 8/17/30: |b(H)| = 13915, sigmas = 2916, identity HOLDS
+  canonical form: 14852 total = 300 structural + 14552 residual
+    |sigma| = 0 :  13915
+    |sigma| = 1 :    128
+    |sigma| = 2 :    509
+  stratum 0 carries 95.62% of the residual output (this is a share of OUTPUT, not of runtime)

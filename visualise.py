@@ -174,8 +174,7 @@ def plot_interaction_graph(
     ax.text(2 * col_spacing, label_y, "Target handles (H')", ha="center", fontsize=13, fontweight="bold",
             color="#FF9800")
 
-    ax.set_title("Hammersley\u2013Clifford Interaction Graph\n"
-                 "Cliques = feasible (family, h\u2081, h\u2082) triples",
+    ax.set_title("Tripartite incidence structure of the admissible triples",
                  fontsize=14, pad=20)
 
     fig.tight_layout()

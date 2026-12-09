@@ -1,0 +1,84 @@
+Recompute every number reported in the arXiv manuscript.
+========================================================================
+
+Section 2: the encoding (Example 2.4)
+-------------------------------------
+  families r                                                 8              OK
+  handles m                                                  17             OK
+  admissible triples |C|                                     30             OK
+  variables n = r + 2m                                       42             OK
+  codewords                                                  30             OK
+  all codewords have support 3                               {3}            OK
+  active variables                                           42             OK
+
+Section 3: same-block quadratics
+--------------------------------
+  same-block quadratics over active variables                300            OK
+
+Section 7: canonical form of the eight-family instance
+------------------------------------------------------
+  structural generators (same-block quadratics)              300            OK
+  residual generators                                        14552          OK
+  total generators                                           14852          OK
+  stratum |sigma| = 0                                        13915          OK
+  stratum |sigma| = 1                                        128            OK
+  stratum |sigma| = 2                                        509            OK
+  stratum |sigma| = 3                                        0              OK
+  partial assignments with |sigma| = 0                       1              OK
+  partial assignments with |sigma| = 1                       42             OK
+  partial assignments with |sigma| = 2                       561            OK
+  partial assignments with |sigma| = 3                       2312           OK
+  tractable strata yield                                     637            OK
+  share of residual output in the dualisation stratum        95.62          OK
+  |tau| range in stratum |sigma| = 0                         (7, 24)        OK
+
+Section 6: exhaustive verification of Theorem 5.1
+-------------------------------------------------
+  profile (2, 2): codes                                      16             OK
+  profile (2, 2): partial assignments each                   9              OK
+  profile (2, 2): failures                                   0              OK
+  profile (2, 2, 2): codes                                   256            OK
+  profile (2, 2, 2): partial assignments each                27             OK
+  profile (2, 2, 2): failures                                0              OK
+  profile (2, 3, 2): codes                                   4096           OK
+  profile (2, 3, 2): partial assignments each                36             OK
+  profile (2, 3, 2): failures                                0              OK
+  total codes                                                4368           OK
+  total code-assignment pairs                                154512         OK
+  total failures                                             0              OK
+
+Control: the audit can detect a violation
+-----------------------------------------
+  unmutated code passes (positive control)                   True           OK
+  code with a truncated blocker fails (negative control)     False          OK
+
+Section 8: multi-step assembly
+------------------------------
+  clique counts N_k, k = 1..5                                [30, 312, 1280, 1536, 0] OK
+  clique number omega                                        4              OK
+  triples enumerated for the clique search                   30             OK
+  ordered two-step points 2! N_2                             624            OK
+
+Remark 8.1: redundancy of the disjointness ideal
+------------------------------------------------
+  ordered pairs sharing a handle                             96             OK
+  of those, not excluded by J_cross                          0              OK
+
+Examples 7.1 and 7.2: minimality of all three factors
+-----------------------------------------------------
+  f_SPAAC (1-h_azide)(1-t_azide) in I                        True           OK
+    drop f_SPAAC leaves the ideal                            False          OK
+    drop ('H', 'azide') leaves the ideal                     False          OK
+    drop ('T', 'azide') leaves the ideal                     False          OK
+  f_CuAAC h_azide (1-t_alkyne) in I                          True           OK
+    drop f_CuAAC leaves the ideal                            False          OK
+    drop h_azide leaves the ideal                            False          OK
+    drop (1-t_alkyne) leaves the ideal                       False          OK
+
+Section 6: blocker conventions
+------------------------------
+  b(empty hypergraph) = {empty set}                          [frozenset()]  OK
+  b({empty edge}) = empty                                    []             OK
+
+========================================================================
+All reported values reproduced.
