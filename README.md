@@ -15,10 +15,7 @@ structure of reaction families and reactive-group handles, so it equally
 applies to ADCs, surface labelling, bioconjugation, or any other constrained
 combinatorial assembly problem.
 
-The accompanying paper, *Algebraic Varieties and Ideal Theory in Combinatorial
-Reaction Network Design*, is currently under submission to the SIAM Journal on
-Applied Algebraic Geometry (SIAGA). The LaTeX sources and figures are kept in
-a separate location and are not included in this repository.
+
 
 ---
 
